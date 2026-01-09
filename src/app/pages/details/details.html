@@ -1,27 +1,89 @@
 <div class="details-container">
   <div class="details-header">
-    <h1>Details Page</h1>
-    <p>This is the details page of Easy Edict</p>
+    <h1>Entities Details</h1>
+    <p>Data loaded from API: http://localhost:5000/api/entities</p>
   </div>
 
-  <div class="details-content">
-    <div class="card">
-      <h2>About Details</h2>
-      <p>Here you can view detailed information about various items.</p>
+  @if (loading()) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Loading entities...</p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-message">
+      <h3>⚠️ Error</h3>
+      <p>{{ error() }}</p>
+      <button (click)="loadEntities()" class="btn-retry">Retry</button>
+    </div>
+  }
+
+  @if (!loading() && !error() && entities().length > 0) {
+    <div class="entities-grid">
+      @for (entity of entities(); track entity.id) {
+        <div class="entity-card">
+          <div class="entity-header">
+            <h2>{{ entity.name }}</h2>
+            <span class="entity-status" [class.active]="entity.status === 'Active'" 
+                  [class.pending]="entity.status === 'Pending'"
+                  [class.inactive]="entity.status === 'Inactive'">
+              {{ entity.status }}
+            </span>
+          </div>
+          
+          <div class="entity-body">
+            <p class="entity-description">{{ entity.description }}</p>
+            
+            <div class="entity-meta">
+              <div class="meta-item">
+                <span class="meta-label">Type:</span>
+                <span class="meta-value">{{ entity.type }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">ID:</span>
+                <span class="meta-value">#{{ entity.id }}</span>
+              </div>
+            </div>
+
+            @if (entity.tags && entity.tags.length > 0) {
+              <div class="entity-tags">
+                @for (tag of entity.tags; track tag) {
+                  <span class="tag">{{ tag }}</span>
+                }
+              </div>
+            }
+
+            @if (entity.metadata) {
+              <div class="entity-metadata">
+                <h4>Metadata:</h4>
+                <div class="metadata-grid">
+                  @for (item of entity.metadata | keyvalue; track item.key) {
+                    <div class="metadata-item">
+                      <span class="metadata-key">{{ item.key }}:</span>
+                      <span class="metadata-value">{{ item.value }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="entity-footer">
+            <small>Created: {{ entity.createdDate | date:'short' }}</small>
+            <small>Updated: {{ entity.updatedDate | date:'short' }}</small>
+          </div>
+        </div>
+      }
     </div>
 
-    <div class="card">
-      <h2>Features</h2>
-      <ul>
-        <li>View detailed information</li>
-        <li>Navigate back to home</li>
-        <li>Modern and responsive design</li>
-      </ul>
+    <div class="entities-summary">
+      <p>Total entities: <strong>{{ entities().length }}</strong></p>
     </div>
-  </div>
+  }
 
   <div class="details-actions">
-    <a routerLink="/" class="btn-back">Back to Home</a>
+    <a routerLink="/" class="btn-back">← Back to Home</a>
   </div>
 </div>
 
